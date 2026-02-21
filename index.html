@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Catchi da Harti</title>
+<style>
+    body {
+        margin: 0;
+        background: linear-gradient(#052e05, #0c5f0c);
+        font-family: Arial, sans-serif;
+        text-align: center;
+        color: #d8ffd8;
+        overflow: hidden;
+    }
+
+    h1 { margin-top: 10px; }
+
+    #gameArea {
+        position: relative;
+        width: 800px;
+        height: 420px;
+        margin: 20px auto;
+        background: #1f7a1f;
+        border: 4px solid #003300;
+        overflow: hidden;
+        box-shadow: 0 0 20px #00ff66;
+    }
+
+    .heart {
+        position: absolute;
+        font-size: 26px;
+        top: -30px;
+    }
+
+    #basket {
+        position: absolute;
+        bottom: 10px;
+        left: 360px;
+        width: 75px;
+        height: 18px;
+        background: #a8ff60;
+        border-radius: 10px;
+    }
+
+    #scoreBoard {
+        font-size: 18px;
+    }
+
+    #winScreen {
+        display: none;
+        margin-top: 15px;
+    }
+
+    button {
+        padding: 10px 25px;
+        font-size: 16px;
+        background: #00cc44;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        color: white;
+        box-shadow: 0 0 10px #00ff66;
+        margin: 5px;
+    }
+
+    button:hover {
+        background: #009933;
+    }
+
+    #loveLetter {
+        display: none;
+        max-width: 650px;
+        margin: 40px auto;
+        background: #145214;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 0 25px #00ff66;
+    }
+
+    #controls {
+        margin-top: 10px;
+    }
+
+    .controlBtn {
+        padding: 15px 25px;
+        font-size: 20px;
+        border-radius: 50%;
+        background: #00cc44;
+        color: white;
+        border: none;
+        box-shadow: 0 0 10px #00ff66;
+        cursor: pointer;
+        margin: 0 20px;
+    }
+
+    .controlBtn:hover {
+        background: #009933;
+    }
+
+    .flower {
+        position: absolute;
+        bottom: 0;
+        font-size: 32px;
+        transform: scale(0);
+        animation: popUp 0.5s forwards;
+    }
+
+    @keyframes popUp {
+        0% { transform: scale(0); opacity: 0; }
+        60% { transform: scale(1.4); opacity: 1; }
+        100% { transform: scale(1); }
+    }
+
+    @media (max-width: 850px) {
+        #gameArea { width: 95%; }
+    }
+</style>
+</head>
+<body>
+
+<h1>Catchi da Harti</h1>
+<div id="scoreBoard">Score: 0 / 10 💚</div>
+
+<div id="gameArea">
+    <div id="basket"></div>
+</div>
+
+<div id="controls">
+    <button class="controlBtn" id="leftBtn">⬅</button>
+    <button class="controlBtn" id="rightBtn">➡</button>
+</div>
+
+<div id="winScreen">
+    <h2>YEEEYY U WON!!</h2>
+    <button onclick="showLoveLetter()">CLAIM UR PRIZE HEREE:></button>
+</div>
+
+<div id="loveLetter">
+  
+    <p>
+        Heloooo mahal!!,<br><br>
+         <br>so ayon nabored akuu and I decided to make this web game for u and only for u,, ayeii😜🤨. I love u so much alwaayyys!  so eto na yung apology gift ko sayo kasi ang attitude ko kagabi HWHAHSHA sorry po🥺. This juz will be a simple letter and hopes that we last together and stay in good and even bad times,, intindihin mo lang na tama ako mali ikaw, joke lanh😗. Stay being you cuz i love the way u r ayeiz cuz ure amzaing eyyY. Always remember na maging gentle lang wag pangunahan ang emsoyon, wag ka galethH agad katatut.. Im always here if u need someone wag na hanap ebah ha,, I love u so muchh!! ayon lang bye🙄🙄<br>
+    </p>
+</div>
+
+<script>
+let gameArea = document.getElementById("gameArea");
+let basket = document.getElementById("basket");
+let scoreBoard = document.getElementById("scoreBoard");
+let winScreen = document.getElementById("winScreen");
+
+let score = 0;
+let target = 10;
+let speed = 4;
+let gameRunning = true;
+
+let moveLeft = false;
+let moveRight = false;
+
+const basketWidth = 75;
+const gameWidth = 800;
+
+// Controls
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") moveLeft = true;
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") moveRight = true;
+});
+document.addEventListener("keyup", e => {
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") moveLeft = false;
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") moveRight = false;
+});
+
+document.getElementById("leftBtn").addEventListener("mousedown", () => moveLeft = true);
+document.getElementById("leftBtn").addEventListener("mouseup", () => moveLeft = false);
+document.getElementById("leftBtn").addEventListener("touchstart", e=>{ e.preventDefault(); moveLeft = true; });
+document.getElementById("leftBtn").addEventListener("touchend", ()=> moveLeft = false);
+
+document.getElementById("rightBtn").addEventListener("mousedown", () => moveRight = true);
+document.getElementById("rightBtn").addEventListener("mouseup", () => moveRight = false);
+document.getElementById("rightBtn").addEventListener("touchstart", e=>{ e.preventDefault(); moveRight = true; });
+document.getElementById("rightBtn").addEventListener("touchend", ()=> moveRight = false);
+
+// Basket movement
+function moveBasket() {
+    if (!gameRunning) return;
+    let left = basket.offsetLeft;
+    if (moveLeft) left -= 6;
+    if (moveRight) left += 6;
+    left = Math.max(0, Math.min(left, gameWidth - basketWidth));
+    basket.style.left = left + "px";
+    requestAnimationFrame(moveBasket);
+}
+moveBasket();
+
+// Multiple hearts falling
+function createHearts(count = 3) {
+    for (let i = 0; i < count; i++) {
+        if (!gameRunning) return;
+        let heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "💚";
+
+        const heartWidth = 26;
+        heart.style.left = Math.random() * (gameWidth - heartWidth) + "px";
+        gameArea.appendChild(heart);
+
+        let fall = setInterval(() => {
+            let top = heart.offsetTop;
+            heart.style.top = (top + speed) + "px";
+
+            if (top > 380) {
+                let heartLeft = heart.offsetLeft;
+                if (heartLeft + heartWidth/2 > basket.offsetLeft && heartLeft + heartWidth/2 < basket.offsetLeft + basketWidth) {
+                    score++;
+                    speed += 0.2;
+                }
+                scoreBoard.innerText = "Score: " + score + " / " + target + " 💚";
+                heart.remove();
+                clearInterval(fall);
+
+                if (score >= target) endGame();
+            }
+        }, 20);
+    }
+}
+
+let heartInterval = setInterval(()=> createHearts(3), 1000);
+
+// End game celebration with pop-up flowers
+function endGame() {
+    gameRunning = false;
+    clearInterval(heartInterval);
+    winScreen.style.display = "block";
+
+    const flowers = ["🌸","🌼","💐"];
+    for (let i=0; i<20; i++) {
+        let f = document.createElement("div");
+        f.classList.add("flower");
+        f.style.left = Math.random() * (gameWidth - 32) + "px";
+        f.innerHTML = flowers[Math.floor(Math.random()*flowers.length)];
+        gameArea.appendChild(f);
+    }
+}
+
+function showLoveLetter() {
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("scoreBoard").style.display = "none";
+    document.getElementById("winScreen").style.display = "none";
+    document.getElementById("controls").style.display = "none";
+    document.getElementById("loveLetter").style.display = "block";
+}
+</script>
+
+</body>
+</html>
